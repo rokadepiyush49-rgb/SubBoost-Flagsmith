@@ -54,6 +54,23 @@ async function create() {
     console.log(`✓ variant     ${v.key}="${v.value}" (option #${opt.id}, weight ${v.weight}%)`);
   }
 
+  // The environment default split is what Flagsmith's sample-ratio (SRM) check
+  // compares exposures against; while variants sit at 0% it skips the check.
+  // Set it to the planned split, through the same endpoint Flagsmith's
+  // experiment service uses (it leaves the experiment's rollout override alone).
+  const [defaultState] = results(await api('GET', `/environments/${envKey}/featurestates/?feature=${feature.id}`)).filter(
+    (s) => !s.feature_segment && !s.identity,
+  );
+  const current = Object.fromEntries(
+    (defaultState?.multivariate_feature_state_values ?? []).map((v) => [v.multivariate_feature_option, v.percentage_allocation]),
+  );
+  if (options.some((o) => current[o.id] !== o.weight)) {
+    await api('PATCH', `/api/__future__/environments/${envKey}/features/${feature.id}/`, {
+      environment_default: { enabled: true, variants: options.map((o) => ({ id: o.id, weight: o.weight })) },
+    });
+  }
+  console.log(`✓ default split ${options.map((o) => `${o.key} ${o.weight}%`).join(', ')}, control ${100 - weights}% (for the sample-ratio check)`);
+
   // 3. Metrics (environment scoped). Two of them read the same event
   //    (order_placed) with different aggregations: a metric can be attached to
   //    an experiment only once, so Mean and Occurrence need a metric each.

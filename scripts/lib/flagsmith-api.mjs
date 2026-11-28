@@ -64,7 +64,8 @@ async function login() {
 
 export async function api(method, path, body) {
   if (!token) await login();
-  const res = await fetch(`${API}${path}`, {
+  // Paths are relative to /api/v1, except full /api/... paths (e.g. /api/__future__/...).
+  const res = await fetch(path.startsWith('/api/') ? `${FLAGSMITH_URL}${path}` : `${API}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json', Authorization: `Token ${token}` },
     body: body === undefined ? undefined : JSON.stringify(body),
