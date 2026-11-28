@@ -1,0 +1,79 @@
+{
+  "$comment": "The experiment, as data. `npm run experiment:create` creates the flag, metrics and experiment below in Flagsmith. Store content (catalogue, offer copy) is NOT here: it lives in the store_catalog and subscription_offer flags (seeded from flagsmith/seed/ by `npm run seed`, then edited in Flagsmith).",
+  "flag": {
+    "name": "subscription_placement",
+    "description": "Where the subscribe-and-save offer appears. product_page = control (offer on the product page). cart = in the cart. checkout = on the checkout step. Same offer copy everywhere (from the subscription_offer flag); only the placement changes.",
+    "control": "product_page",
+    "variants": [
+      { "key": "cart", "value": "cart", "weight": 33 },
+      { "key": "checkout", "value": "checkout", "weight": 33 }
+    ]
+  },
+  "metrics": [
+    {
+      "role": "primary",
+      "name": "Subscription attached to a paid order",
+      "description": "Share of exposed visitors who complete a paid order with a subscription. Event subscription_created, sent by the server after the payment is confirmed.",
+      "event": "subscription_created",
+      "aggregation": "occurrence",
+      "direction": "up",
+      "expectedDirection": "increase",
+      "unit": "rate"
+    },
+    {
+      "role": "secondary",
+      "name": "Subscription selected",
+      "description": "Share of exposed visitors who opt in to the subscription offer (leading signal, fires before payment). Event subscription_selected, sent by the browser.",
+      "event": "subscription_selected",
+      "aggregation": "occurrence",
+      "direction": "up",
+      "expectedDirection": "increase",
+      "unit": "rate"
+    },
+    {
+      "role": "secondary",
+      "name": "New recurring revenue per visitor (₹/month)",
+      "description": "Mean monthly recurring revenue created per exposed visitor. Value of subscription_created = the subscription's monthly value. Visitors who don't subscribe count as ₹0.",
+      "event": "subscription_created",
+      "aggregation": "mean",
+      "direction": "up",
+      "expectedDirection": "increase",
+      "unit": "inr"
+    },
+    {
+      "role": "guardrail",
+      "name": "Revenue per visitor (₹)",
+      "description": "Mean amount paid today per exposed visitor. Value of purchase_completed = order total after any subscription discount, sent by the server after the payment is confirmed. Visitors who don't buy count as ₹0. Must not fall.",
+      "event": "purchase_completed",
+      "aggregation": "mean",
+      "direction": "up",
+      "expectedDirection": "not_decrease",
+      "unit": "inr"
+    },
+    {
+      "role": "guardrail",
+      "name": "Purchase completed",
+      "description": "Share of exposed visitors with a confirmed payment. Must not fall.",
+      "event": "purchase_completed",
+      "aggregation": "occurrence",
+      "direction": "up",
+      "expectedDirection": "not_decrease",
+      "unit": "rate"
+    },
+    {
+      "role": "guardrail",
+      "name": "Checkout abandoned",
+      "description": "Share of exposed visitors who reach checkout and leave without a confirmed payment. Must not rise.",
+      "event": "checkout_abandoned",
+      "aggregation": "occurrence",
+      "direction": "down",
+      "expectedDirection": "not_increase",
+      "unit": "rate"
+    }
+  ],
+  "experiment": {
+    "name": "Subscription placement optimization",
+    "hypothesis": "If the subscribe-and-save offer is shown at checkout instead of on the product page, then more visitors will complete a paid order with a subscription attached, because shoppers are more open to a recurring order once they have decided to buy. Revenue per visitor and purchases must not fall, and checkout abandonment must not rise. The cart placement tests whether the middle of the funnel is better still.",
+    "rolloutPercentage": 100
+  }
+}
