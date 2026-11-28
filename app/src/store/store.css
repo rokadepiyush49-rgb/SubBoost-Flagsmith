@@ -349,8 +349,12 @@ h1 {
 .totals {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px 16px;
+  gap: 6px 0;
   margin: 16px 0 0;
+}
+
+.totals dt {
+  padding-right: 16px;
 }
 
 .totals dd {

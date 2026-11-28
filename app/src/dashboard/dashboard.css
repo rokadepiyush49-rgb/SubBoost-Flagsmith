@@ -357,8 +357,9 @@ table.compact td {
 /* Lift charts */
 .lift-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 8px 24px;
+  /* Wide enough that the 520-unit SVGs render at about 1:1, so labels stay readable. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 16px 32px;
   margin-top: 12px;
 }
 
@@ -407,7 +408,7 @@ table.compact td {
 /* Revenue bars */
 .bars-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px 32px;
   margin-top: 12px;
 }
