@@ -1,0 +1,71 @@
+{
+  "store": {
+    "name": "Brewline Coffee",
+    "tagline": "Small-batch Indian coffee, roasted every Monday",
+    "currency": "INR",
+    "shipping_fee": 49,
+    "free_shipping_over": 999
+  },
+  "products": [
+    {
+      "id": "house-blend",
+      "name": "House Blend",
+      "size": "250 g",
+      "price": 449,
+      "roast": "Medium",
+      "notes": ["Milk chocolate", "Toasted almond", "Brown sugar"],
+      "description": "Our everyday cup. Washed arabica from two Chikmagalur farms, balanced for filter, French press and milk drinks.",
+      "color": "#8a5a3b"
+    },
+    {
+      "id": "monsoon-malabar",
+      "name": "Monsoon Malabar",
+      "size": "250 g",
+      "price": 549,
+      "roast": "Medium-dark",
+      "notes": ["Spice", "Earthy", "Low acidity"],
+      "description": "Beans aged in the monsoon winds of the Malabar coast. Heavy body, almost no acidity, great as South Indian filter coffee.",
+      "color": "#5b4636"
+    },
+    {
+      "id": "single-estate-light",
+      "name": "Single Estate Light Roast",
+      "size": "250 g",
+      "price": 599,
+      "roast": "Light",
+      "notes": ["Orange zest", "Jaggery", "Floral"],
+      "description": "A bright, sweet single-estate lot from the Baba Budangiri hills. Best as pour-over or AeroPress.",
+      "color": "#c08a4d"
+    },
+    {
+      "id": "espresso-forte",
+      "name": "Espresso Forte",
+      "size": "250 g",
+      "price": 479,
+      "roast": "Dark",
+      "notes": ["Dark chocolate", "Molasses", "Thick crema"],
+      "description": "Arabica with 20% robusta for a strong, syrupy shot that stands up to milk.",
+      "color": "#3e2c23"
+    },
+    {
+      "id": "swiss-water-decaf",
+      "name": "Swiss Water Decaf",
+      "size": "250 g",
+      "price": 529,
+      "roast": "Medium",
+      "notes": ["Cocoa", "Caramel", "Smooth"],
+      "description": "Chemical-free decaf that still tastes like coffee. For the evening cup.",
+      "color": "#7d6a58"
+    },
+    {
+      "id": "cold-brew-bags",
+      "name": "Cold Brew Bags",
+      "size": "10 bags",
+      "price": 499,
+      "roast": "Medium",
+      "notes": ["Chocolate", "Smooth", "Sweet"],
+      "description": "Coarse-ground coffee in steeping bags. Drop one in a jar of water overnight, done.",
+      "color": "#4d6b73"
+    }
+  ]
+}

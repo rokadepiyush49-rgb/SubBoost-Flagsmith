@@ -1,0 +1,33 @@
+{
+  "name": "subboost",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SubBoost: where in the shopping journey should a store offer a subscription? A three-way Flagsmith Experimentation A/B test.",
+  "type": "module",
+  "scripts": {
+    "flagsmith:up": "docker compose -p flagsmith-hackathon -f flagsmith/docker-compose.yml up -d",
+    "flagsmith:down": "docker compose -p flagsmith-hackathon -f flagsmith/docker-compose.yml down",
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "seed": "node scripts/seed.mjs",
+    "experiment:create": "node scripts/experiment.mjs create",
+    "experiment:start": "node scripts/experiment.mjs start",
+    "experiment:status": "node scripts/experiment.mjs status",
+    "experiment:results": "node scripts/experiment.mjs results",
+    "experiment:reset": "node scripts/experiment.mjs reset",
+    "simulate": "node scripts/simulate.mjs",
+    "dev": "node server.mjs",
+    "build": "vite build",
+    "start": "node server.mjs --prod"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@flagsmith/flagsmith": "^12.6.0",
+    "@flagsmith/nodejs": "^9.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0"
+  }
+}

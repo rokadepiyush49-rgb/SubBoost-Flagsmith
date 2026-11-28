@@ -1,0 +1,9 @@
+{
+  "discount_percent": 15,
+  "frequencies_weeks": [2, 4, 6],
+  "default_frequency_weeks": 4,
+  "headline": "Subscribe & save 15%",
+  "body": "Get this order delivered again on your schedule. Skip, pause or cancel any time.",
+  "cta": "Subscribe & save",
+  "decline": "No thanks, one-time purchase"
+}
