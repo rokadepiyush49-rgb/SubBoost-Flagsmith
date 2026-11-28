@@ -1,0 +1,29 @@
+{
+  "$comment": "How simulated shoppers behave. These are ASSUMPTIONS, not findings: a simulated result can only reflect them. They are published so anyone can check or change them; `npm run simulate -- --dry 20000` shows what they imply without touching Flagsmith. Products, prices and the offer itself are NOT here: the simulator reads them from Flagsmith like the store does.",
+  "visitors": 2400,
+  "concurrency": 8,
+  "funnel": {
+    "$comment": "Share of visitors who add the product they are looking at to the cart, then go to checkout, then pay. Typical e-commerce rates for a small store.",
+    "addToCart": 0.42,
+    "checkoutGivenCart": 0.68,
+    "payGivenCheckout": 0.8
+  },
+  "optInWhenShown": {
+    "$comment": "Chance a shopper who SEES the offer opts in, by where they see it. The later the stage, the more committed the shopper, so the more an offer on an order they already want looks like pure savings. This is the mechanism the hypothesis bets on.",
+    "product_page": 0.1,
+    "cart": 0.15,
+    "checkout": 0.2
+  },
+  "effects": {
+    "$comment": "Side effects of where the offer sits. pdpOptInAddToCart: a shopper who picks subscribe on the product page usually adds it to the cart. keepSubscriptionInCart: some product-page opt-ins remove the subscription once they see the cart. checkoutOfferFriction: an extra decision at checkout makes shoppers who decline the offer a little less likely to pay.",
+    "pdpOptInAddToCart": 0.8,
+    "keepSubscriptionInCart": 0.85,
+    "checkoutOfferFriction": 0.03
+  },
+  "basket": {
+    "$comment": "Order size: sometimes two bags, sometimes a second coffee.",
+    "secondBagChance": 0.2,
+    "extraProductChance": 0.3
+  },
+  "paymentDeclineRate": 0.03
+}
