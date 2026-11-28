@@ -153,6 +153,12 @@ Each cell reads: value · lift vs A · Flagsmith's chance it beats A · verdict.
 
 ### Screenshots
 
+The Brewline demo store. Every product, price, the shipping rule and the banner text come from the `store_catalog` flag in Flagsmith.
+
+| Desktop | Phone |
+| --- | --- |
+| ![Store home on desktop](docs/screenshots/store-home.jpg) | <img src="docs/screenshots/store-mobile.jpg" alt="Store home on a phone" width="260"> |
+
 The offer in each variant (same copy, different place):
 
 | A · Product page | B · Cart | C · Checkout |
