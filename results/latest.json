@@ -1,0 +1,311 @@
+{
+  "fetchedAt": "2026-11-28T18:12:16.270Z",
+  "exposures": {
+    "exposures": {
+      "as_of": "2026-11-28T18:11:57.299242Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-28T18:11:56.965856Z",
+      "payload": {
+        "timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-28T18:00:00+00:00",
+              "new_identities": {
+                "cart": 1971,
+                "control": 2045,
+                "checkout": 1989
+              }
+            }
+          ],
+          "granularity": "hour"
+        },
+        "excluded_identities": 0
+      },
+      "is_final": false
+    }
+  },
+  "results": {
+    "results": {
+      "as_of": "2026-11-28T18:11:57.328581Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-28T18:11:56.977144Z",
+      "payload": {
+        "metrics": [
+          {
+            "variants": {
+              "cart": {
+                "n": 1971,
+                "sum": 61,
+                "sum_squares": 61
+              },
+              "control": {
+                "n": 2045,
+                "sum": 68,
+                "sum_squares": 68
+              },
+              "checkout": {
+                "n": 1989,
+                "sum": 83,
+                "sum_squares": 83
+              }
+            },
+            "inference": {
+              "cart": {
+                "lift": -0.06926164682006744,
+                "ci_low": -0.3858454521731025,
+                "ci_high": 0.24732215853296766,
+                "chance_to_win": 0.3340353118318524
+              },
+              "checkout": {
+                "lift": 0.2549537160263804,
+                "ci_low": -0.13993595264579128,
+                "ci_high": 0.6498433846985521,
+                "chance_to_win": 0.8971390584087151
+              }
+            },
+            "metric_id": 11,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-28T18:00:00+00:00",
+                  "converted_identities": {
+                    "cart": 61,
+                    "control": 68,
+                    "checkout": 83
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          },
+          {
+            "variants": {
+              "cart": {
+                "n": 1971,
+                "sum": 123,
+                "sum_squares": 123
+              },
+              "control": {
+                "n": 2045,
+                "sum": 185,
+                "sum_squares": 185
+              },
+              "checkout": {
+                "n": 1989,
+                "sum": 101,
+                "sum_squares": 101
+              }
+            },
+            "inference": {
+              "cart": {
+                "lift": -0.3101731868855157,
+                "ci_low": -0.46160967958905463,
+                "ci_high": -0.1587366941819768,
+                "chance_to_win": 0.000029797251489105392
+              },
+              "checkout": {
+                "lift": -0.43868302691832106,
+                "ci_low": -0.5703432373629658,
+                "ci_high": -0.30702281647367635,
+                "chance_to_win": 3.278199933731685e-11
+              }
+            },
+            "metric_id": 12,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-28T18:00:00+00:00",
+                  "converted_identities": {
+                    "cart": 123,
+                    "control": 185,
+                    "checkout": 101
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          },
+          {
+            "variants": {
+              "cart": {
+                "n": 1971,
+                "sum": 47614,
+                "sum_squares": 42431486
+              },
+              "control": {
+                "n": 2045,
+                "sum": 50318,
+                "sum_squares": 42684072
+              },
+              "checkout": {
+                "n": 1989,
+                "sum": 59080,
+                "sum_squares": 47597220
+              }
+            },
+            "inference": {
+              "cart": {
+                "lift": -0.01821140025339409,
+                "ci_low": -0.3761239013976153,
+                "ci_high": 0.33970110089082717,
+                "chance_to_win": 0.46028036742955825
+              },
+              "checkout": {
+                "lift": 0.20719004406984146,
+                "ci_low": -0.19931471168709383,
+                "ci_high": 0.6136947998267768,
+                "chance_to_win": 0.8410947732227928
+              }
+            },
+            "metric_id": 13,
+            "conversions_timeseries": null
+          },
+          {
+            "variants": {
+              "cart": {
+                "n": 1971,
+                "sum": 355354,
+                "sum_squares": 326468212
+              },
+              "control": {
+                "n": 2045,
+                "sum": 390046,
+                "sum_squares": 351492182
+              },
+              "checkout": {
+                "n": 1989,
+                "sum": 317540,
+                "sum_squares": 282490366
+              }
+            },
+            "inference": {
+              "cart": {
+                "lift": -0.054738286043213354,
+                "ci_low": -0.1704576214114482,
+                "ci_high": 0.06098104932502151,
+                "chance_to_win": 0.17693355437560243
+              },
+              "checkout": {
+                "lift": -0.16296977381175307,
+                "ci_low": -0.26830109963565235,
+                "ci_high": -0.057638447987853794,
+                "chance_to_win": 0.0012127754516449984
+              }
+            },
+            "metric_id": 14,
+            "conversions_timeseries": null
+          },
+          {
+            "variants": {
+              "cart": {
+                "n": 1971,
+                "sum": 443,
+                "sum_squares": 443
+              },
+              "control": {
+                "n": 2045,
+                "sum": 498,
+                "sum_squares": 498
+              },
+              "checkout": {
+                "n": 1989,
+                "sum": 408,
+                "sum_squares": 408
+              }
+            },
+            "inference": {
+              "cart": {
+                "lift": -0.07704384254420017,
+                "ci_low": -0.18049751562341146,
+                "ci_high": 0.026409830535011114,
+                "chance_to_win": 0.07219712843903453
+              },
+              "checkout": {
+                "lift": -0.15765626609000105,
+                "ci_low": -0.2548946863988022,
+                "ci_high": -0.06041784578119992,
+                "chance_to_win": 0.0007420814124668995
+              }
+            },
+            "metric_id": 15,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-28T18:00:00+00:00",
+                  "converted_identities": {
+                    "cart": 443,
+                    "control": 498,
+                    "checkout": 408
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          },
+          {
+            "variants": {
+              "cart": {
+                "n": 1971,
+                "sum": 134,
+                "sum_squares": 134
+              },
+              "control": {
+                "n": 2045,
+                "sum": 139,
+                "sum_squares": 139
+              },
+              "checkout": {
+                "n": 1989,
+                "sum": 141,
+                "sum_squares": 141
+              }
+            },
+            "inference": {
+              "cart": {
+                "lift": 0.00022265292788595307,
+                "ci_low": -0.22896305919536664,
+                "ci_high": 0.22940836505113854,
+                "chance_to_win": 0.4992403758463093
+              },
+              "checkout": {
+                "lift": 0.04294844667252621,
+                "ci_low": -0.1928047426647264,
+                "ci_high": 0.2787016360097788,
+                "chance_to_win": 0.36052443682424884
+              }
+            },
+            "metric_id": 16,
+            "conversions_timeseries": {
+              "points": [
+                {
+                  "bucket": "2026-11-28T18:00:00+00:00",
+                  "converted_identities": {
+                    "cart": 134,
+                    "control": 139,
+                    "checkout": 141
+                  }
+                }
+              ],
+              "granularity": "hour"
+            }
+          }
+        ],
+        "srm_p_value": 0.9560780005357131,
+        "exposures_timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-28T18:00:00+00:00",
+              "new_identities": {
+                "cart": 1971,
+                "control": 2045,
+                "checkout": 1989
+              }
+            }
+          ],
+          "granularity": "hour"
+        }
+      },
+      "is_final": false
+    }
+  }
+}
