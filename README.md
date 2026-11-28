@@ -159,7 +159,29 @@ The offer in each variant (same copy, different place):
 | --- | --- | --- |
 | ![Variant A](docs/screenshots/variant-a-product-page.jpg) | ![Variant B](docs/screenshots/variant-b-cart.jpg) | ![Variant C](docs/screenshots/variant-c-checkout.jpg) |
 
-<!-- FLAGSMITH-SCREENSHOTS -->
+### The experiment in Flagsmith
+
+**Experiment overview.** The hypothesis, the `subscription_placement` flag, the 34 / 33 / 33 rollout, 6,005 enrolled users. Flagsmith's banner says to "consider rolling out checkout". That banner looks **only at the primary metric**. The guardrails (below, and on the SubBoost dashboard, both from Flagsmith's results API) are why we don't.
+
+![Flagsmith experiment overview](docs/screenshots/flagsmith-experiment-overview.jpg)
+
+**Primary metric analysis.** Lift with the 95% credible interval and win probability per variant: checkout +25.5% [−14.0%, +65.0%], 90%; cart −6.9%, 33%.
+
+![Flagsmith primary metric analysis](docs/screenshots/flagsmith-primary-analysis.jpg)
+
+**Exposures.** Control 2,045 (34%), cart 1,971 (33%), checkout 1,989 (33%), matching the planned split.
+
+![Flagsmith exposures](docs/screenshots/flagsmith-exposures.jpg)
+
+**The six metrics**, computed from the Postgres events warehouse:
+
+![Flagsmith metrics](docs/screenshots/flagsmith-metrics.jpg)
+
+**The flags.** `subscription_placement` (the experiment) plus the two remote-config flags that hold the store's content:
+
+![Flagsmith features](docs/screenshots/flagsmith-features.jpg)
+
+The Flagsmith UI charts only the primary metric. The SubBoost dashboard (top of this README) shows every metric, guardrails included, from Flagsmith's own results API.
 
 ---
 
