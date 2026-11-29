@@ -8,3 +8,4 @@ flagsmith/.state.json
 .DS_Store
 *.log
 .claude/
+video/out/

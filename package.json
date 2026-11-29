@@ -17,7 +17,8 @@
     "simulate": "node scripts/simulate.mjs",
     "dev": "node server.mjs",
     "build": "vite build",
-    "start": "node server.mjs --prod"
+    "start": "node server.mjs --prod",
+    "video": "node video/render.mjs && node video/audio.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
+    "puppeteer-core": "^25.19.0",
     "vite": "^8.4.0"
   }
 }

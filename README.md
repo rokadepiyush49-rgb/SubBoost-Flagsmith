@@ -16,6 +16,8 @@ Built for the WeMakeDevs × Flagsmith hackathon, **Track 01: Test Something Real
 
 ![SubBoost results dashboard](docs/screenshots/subboost-dashboard.png)
 
+**▶ [Watch the 36-second film](docs/subboost-film.mp4)**: the problem, the experiment in Flagsmith, and the result. It's made in code from this repo's real screenshots and Flagsmith results ([how](#demo-film)).
+
 ---
 
 ## Contents
@@ -333,6 +335,16 @@ The hackathon allows simulated traffic, and a small demo store can't get thousan
 **How to tell simulated data apart:** simulated identities start with `sim_` and have the trait `traffic = simulated`. Every simulated event carries `metadata.source = "simulated"`. Browser shoppers are `web_…` with `traffic = web`.
 
 ---
+
+## Demo film
+
+[`docs/subboost-film.mp4`](docs/subboost-film.mp4) is a 36-second launch film, 1920×1080 at 30 fps. Everything in it is made from this repo:
+
+- **Picture:** [`video/film.html`](video/film.html) draws every frame from a timestamp (`renderAt(t)`), using the real store, dashboard and Flagsmith screenshots in `docs/screenshots/`. [`video/render.mjs`](video/render.mjs) renders it frame by frame in headless Chrome and encodes it with ffmpeg.
+- **Voice:** an ElevenLabs voiceover (`video/assets/voice/voiceover.mp3`). The scene timings are cued to its sentence starts.
+- **Music and sound effects:** synthesised in code and timed to the film ([`video/audio.mjs`](video/audio.mjs)), then mixed under the voice.
+
+Rebuild it with `npm run video` (needs Google Chrome and ffmpeg). Open `video/film.html?play` to preview it live in a browser.
 
 ## 7. How the code is organised
 

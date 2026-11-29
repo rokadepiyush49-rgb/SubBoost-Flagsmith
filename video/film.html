@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SubBoost · launch film</title>
+<!--
+  SubBoost launch film, 1920×1080 at 30 fps, about 36 s.
+  Every frame is drawn by renderAt(t) from the timeline below, so it can be
+  rendered frame by frame (video/render.mjs) or previewed live:
+    film.html?play      plays in real time with the voiceover
+    film.html?t=12.4    shows a single frame
+  Timings are cued to the ElevenLabs voiceover (video/assets/voice/voiceover.mp3),
+  which starts at VOICE_OFFSET seconds.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: #07080c; color: #fff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .scene { position: absolute; inset: 0; display: none; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* bottom glow, recoloured per section */
+  #glow { position: absolute; inset: 0; pointer-events: none; }
+  #glow .blob { position: absolute; border-radius: 50%; filter: blur(120px); }
+  #glow .b1 { left: -300px; bottom: -520px; width: 1500px; height: 860px; }
+  #glow .b2 { right: -300px; bottom: -520px; width: 1500px; height: 860px; }
+  #glow .b3 { left: 460px; bottom: -640px; width: 1000px; height: 820px; }
+
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+  .line { margin: 0; font-weight: 500; font-size: 72px; letter-spacing: -0.03em; line-height: 1.12; }
+  .line.big { font-size: 96px; }
+  .w { display: inline-block; white-space: pre; will-change: transform, opacity, filter; }
+  .grad { background: linear-gradient(95deg, #3fcf9a 0%, #ffd23f 45%, #ff8a5c 70%, #b98cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+  .grad-dark { background: linear-gradient(95deg, #1d8f69, #c9861a 55%, #7b4be8); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; }
+
+  /* the SubBoost orb */
+  .orb {
+    position: absolute; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 26%, rgba(255,255,255,.95) 0 5%, rgba(255,255,255,0) 20%),
+      radial-gradient(circle at 72% 72%, #8b5cff 0 16%, rgba(139,92,255,0) 52%),
+      radial-gradient(circle at 26% 70%, #3fcf9a 0 20%, rgba(63,207,154,0) 58%),
+      radial-gradient(circle at 64% 30%, #ffd23f 0 22%, rgba(255,210,63,0) 62%),
+      radial-gradient(circle at 50% 50%, #ff8a5c, #2f6f5e 82%);
+    box-shadow: 0 0 80px 14px rgba(63,207,154,.40), 0 0 160px 40px rgba(139,92,255,.22), inset 0 0 50px rgba(255,255,255,.35), inset 0 0 0 4px rgba(140,240,255,.45);
+  }
+
+  /* glass + panels */
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 30px 80px rgba(0,0,0,.45);
+  }
+  .panel {
+    position: absolute; border-radius: 30px; overflow: hidden;
+    background: rgba(16,17,24,.92); border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 50px 140px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .persp { position: absolute; inset: 0; perspective: 1700px; }
+
+  /* S1 clutter */
+  .cc { position: absolute; color: #e8e8ef; font-size: 24px; }
+  .card { padding: 18px 22px; border-radius: 20px; background: rgba(28,29,38,.86); border: 1px solid rgba(255,255,255,.10); box-shadow: 0 20px 60px rgba(0,0,0,.5); min-width: 300px; }
+  .card .top { display: flex; justify-content: space-between; gap: 18px; color: #9a9bab; font-size: 18px; }
+  .card .ttl { font-weight: 600; margin-top: 6px; }
+  .card .amt { font-weight: 700; color: #fff; margin-top: 2px; }
+  .msg { display: flex; gap: 14px; align-items: center; }
+  .av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff; flex: none; }
+  .msg .who { font-weight: 600; font-size: 20px; }
+  .msg .txt { color: #b5b6c4; font-size: 20px; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 22px; }
+  .pill.orange { background: rgba(255,90,31,.18); color: #ffb08d; border: 1px solid rgba(255,90,31,.45); }
+  .pill.pink { background: rgba(255,92,170,.16); color: #ff9ccc; border: 1px solid rgba(255,92,170,.45); }
+  .pill.grey { background: rgba(255,255,255,.07); color: #c6c7d4; border: 1px solid rgba(255,255,255,.14); }
+  .pill.violet { background: rgba(139,92,255,.16); color: #c9b4ff; border: 1px solid rgba(139,92,255,.45); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+
+  /* S3 white */
+  #s3 { background: #f6f6f8; }
+  #s3 .topglow { position: absolute; left: 260px; right: 260px; top: -520px; height: 820px; border-radius: 50%; filter: blur(120px); background: radial-gradient(closest-side, rgba(63,207,154,.55), rgba(255,210,63,.35) 55%, rgba(139,92,255,0)); }
+  #s3 .line { color: #2a2b33; }
+  #s3a-wrap { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+
+  /* S4 Flagsmith experiment panel */
+  #fsPanel { left: 330px; top: 170px; width: 1260px; height: 720px; padding: 44px 52px; transform-origin: 50% 60%; }
+  .fs-top { display: flex; align-items: center; gap: 12px; color: #8f90a2; font-size: 20px; }
+  .fs-top b { color: #d7d8e4; font-weight: 600; }
+  .fs-title { display: flex; align-items: center; gap: 18px; margin: 18px 0 30px; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; }
+  .run { font-size: 18px; font-weight: 600; color: #6fe3a8; background: rgba(63,207,154,.14); border: 1px solid rgba(63,207,154,.4); border-radius: 999px; padding: 6px 14px; }
+  .fs-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; }
+  .box { border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03); border-radius: 18px; padding: 20px 24px; }
+  .lbl { color: #8f90a2; font-size: 17px; margin-bottom: 10px; }
+  .code { font-family: 'JetBrains Mono', monospace; font-size: 24px; color: #fff; background: rgba(255,255,255,.07); padding: 6px 12px; border-radius: 10px; display: inline-block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-size: 17px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #d2d3df; }
+  .vrow { display: grid; grid-template-columns: 22px 1fr 260px 64px; gap: 14px; align-items: center; padding: 12px 0; font-size: 22px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .vrow:last-child { border-bottom: none; }
+  .vrow .d { width: 14px; height: 14px; border-radius: 50%; }
+  .vrow .bar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .vrow .bar i { display: block; height: 100%; border-radius: 6px; }
+  .vrow .pc { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .startbtn { position: absolute; right: 52px; bottom: 40px; font-size: 24px; font-weight: 700; padding: 18px 34px; border-radius: 999px; color: #fff;
+    background: linear-gradient(180deg, #46d6a2, #1f9d70); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 14px 40px rgba(63,207,154,.45); }
+
+  /* S4 variant cards */
+  .vcard { position: absolute; width: 560px; top: 330px; transform-origin: 50% 50%; }
+  .vlabel { display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 600; margin: 0 0 16px 6px; }
+  .vlabel i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px var(--c); }
+  .shot { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+  .shot img { display: block; width: 100%; }
+  .hl { position: absolute; border-radius: 12px; border: 3px solid #ffd23f; box-shadow: 0 0 0 4px rgba(255,210,63,.25), 0 0 40px rgba(255,210,63,.65); }
+
+  /* S5 event rows */
+  #s5left { position: absolute; left: 150px; top: 340px; width: 760px; }
+  #s5left .line { font-size: 80px; text-align: left; }
+  #s5c { font-size: 40px; font-weight: 600; margin-top: 34px; color: #ffcf7a; }
+  #evrows { position: absolute; left: 930px; top: 150px; width: 880px; }
+  .ev { display: grid; grid-template-columns: 60px 1fr auto; gap: 18px; align-items: center; height: 104px; padding: 0 26px 0 20px; margin-bottom: 18px; border-radius: 999px; }
+  .ev .vv { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 24px; color: #fff; }
+  .ev .id { font-size: 18px; color: #a8a9b8; }
+  .ev .nm { font-size: 27px; font-weight: 600; }
+  .ev .val { font-size: 21px; font-weight: 600; padding: 10px 18px; border-radius: 999px; background: rgba(8,10,20,.65); border: 1px solid rgba(255,207,122,.35); color: #ffe3b0; white-space: nowrap; }
+
+  /* S6 / S7 screenshots */
+  .shotpanel { position: absolute; border-radius: 26px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 60px 160px rgba(0,0,0,.7); background: #fff; }
+  .shotpanel img { display: block; width: 100%; }
+  .stat { position: absolute; border-radius: 30px; padding: 28px 38px; z-index: 5; }
+  .stat.glass { background: linear-gradient(180deg, rgba(44,46,60,.97), rgba(16,17,25,.97)); }
+  .stat .num { font-size: 112px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .cap { font-size: 28px; color: #d7d8e4; margin-top: 10px; font-weight: 500; }
+  .stat .small { font-size: 22px; color: #9fa0b2; margin-top: 8px; }
+  .green { color: #57e0a2; }
+  .red { color: #ff6b6b; }
+  #dashCrop { background-image: url('../docs/screenshots/subboost-dashboard.png'); background-repeat: no-repeat; }
+  .redbox { position: absolute; border-radius: 12px; border: 4px solid #ff5a5a; box-shadow: 0 0 0 6px rgba(255,90,90,.22), 0 0 50px rgba(255,90,90,.7); }
+
+  /* S8 decision */
+  #decPill { position: absolute; left: 50%; top: 560px; height: 140px; padding: 0 56px 0 40px; border-radius: 999px; display: flex; align-items: center; gap: 24px; font-size: 52px; font-weight: 600; white-space: nowrap; }
+  .check { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #46d6a2, #1f9d70); box-shadow: 0 0 40px rgba(63,207,154,.7); }
+  #sweep { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #medal { position: absolute; left: 810px; top: 380px; width: 300px; height: 300px; border-radius: 50%; display: grid; place-items: center; }
+
+  /* S9 */
+  #tPill { position: absolute; left: 50%; top: 470px; height: 150px; width: 860px; margin-left: -430px; border-radius: 999px; display: flex; align-items: center; gap: 30px; padding: 0 50px 0 28px; overflow: hidden; }
+  #tPill .orb { position: relative; width: 104px; height: 104px; flex: none; }
+  .flip { position: relative; height: 80px; flex: 1; overflow: hidden; }
+  .flip > span { position: absolute; left: 0; top: 0; font-size: 64px; font-weight: 600; letter-spacing: -0.02em; line-height: 80px; white-space: nowrap; }
+  .bub { position: absolute; width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; }
+
+  /* S10 end card */
+  .arc { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); background: radial-gradient(closest-side, rgba(255,255,255,.06), rgba(255,255,255,0)); filter: blur(1px); }
+  #word { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 168px; font-weight: 700; letter-spacing: -0.045em; }
+  #word .caret { display: inline-block; width: 8px; height: 140px; background: #fff; margin-left: 10px; vertical-align: -14px; }
+  #powered { position: absolute; left: 50%; top: 770px; transform: translateX(-50%); height: 78px; padding: 0 36px; border-radius: 999px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; white-space: nowrap; }
+  #url { position: absolute; left: 0; right: 0; top: 890px; text-align: center; font-size: 24px; color: #8f90a2; }
+
+  /* cursor */
+  #cursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; z-index: 50; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+  #ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 3px solid rgba(255,255,255,.8); z-index: 49; opacity: 0; }
+  #fade { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 60; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+  <!-- S1 · Most shoppers buy once -->
+  <section class="scene" id="s1">
+    <div class="cc card" data-p="160,140,0.20,1.00,-9,5">
+      <div class="top"><span>Order #BRW-4F21</span><span>One-time</span></div>
+      <div class="ttl">House Blend · 250 g</div><div class="amt">₹449</div>
+    </div>
+    <div class="cc" data-p="1390,170,0.45,0.92,8,4"><span class="pill orange"><i class="dot"></i>Cart abandoned</span></div>
+    <div class="cc card msg" data-p="1200,330,0.35,1.00,10,-4">
+      <div class="av" style="background:#8b5cff">AK</div>
+      <div><div class="who">Aarav K.</div><div class="txt">I'll reorder… someday</div></div>
+    </div>
+    <div class="cc" data-p="110,440,0.60,0.86,-6,7"><span class="pill grey">Last order · 63 days ago</span></div>
+    <div class="cc" data-p="1470,650,0.75,0.95,7,6"><span class="pill pink"><i class="dot"></i>No repeat purchase</span></div>
+    <div class="cc card" data-p="1300,790,0.30,1.00,9,-6">
+      <div class="top"><span>Order #BRW-9C07</span><span>One-time</span></div>
+      <div class="ttl">Monsoon Malabar · 250 g</div><div class="amt">₹549</div>
+    </div>
+    <div class="cc card msg" data-p="170,760,0.50,0.98,-8,-5">
+      <div class="av" style="background:#ff5a1f">MS</div>
+      <div><div class="who">Meera S.</div><div class="txt">Ran out of coffee. Again.</div></div>
+    </div>
+    <div class="cc" data-p="700,110,0.85,0.82,4,6"><span class="pill violet">Reorder reminder · ignored</span></div>
+    <div class="cc" data-p="820,900,0.95,0.84,-5,-6"><span class="pill grey">Coupon unused</span></div>
+    <div class="center">
+      <h1 class="line" id="s1a">Most shoppers buy once.</h1>
+      <h1 class="line" id="s1b" style="color:#9fa0b2">And never come back.</h1>
+    </div>
+  </section>
+
+  <!-- S2 · So we built SubBoost -->
+  <section class="scene" id="s2">
+    <div class="center"><h1 class="line big" id="s2a">So we built <span class="grad">SubBoost.</span></h1></div>
+  </section>
+
+  <!-- S3 · One question (white) -->
+  <section class="scene" id="s3">
+    <div class="topglow"></div>
+    <div class="orb" id="s3orb"></div>
+    <div id="s3a-wrap"><h1 class="line" id="s3a">One question.</h1></div>
+    <div class="center"><h1 class="line" id="s3b">When should a store offer a <span class="grad-dark">subscription?</span></h1></div>
+  </section>
+
+  <!-- S4 · Flagsmith splits every shopper three ways -->
+  <section class="scene" id="s4">
+    <div class="persp">
+      <div class="panel" id="fsPanel">
+        <div class="fs-top"><b>Flagsmith</b> · SubBoost · Development · Experiments</div>
+        <div class="fs-title">Subscription placement optimization <span class="run">● Running</span></div>
+        <div class="fs-grid">
+          <div style="display:grid;gap:18px">
+            <div class="box"><div class="lbl">Feature flag (multivariate)</div><span class="code">subscription_placement</span></div>
+            <div class="box"><div class="lbl">Primary metric</div><div style="font-size:24px;font-weight:600">Subscription attached to a paid order ↑</div></div>
+            <div class="box"><div class="lbl">Guardrails</div><div class="chips"><span class="chip">Revenue per visitor</span><span class="chip">Purchase completed</span><span class="chip">Checkout abandoned</span></div></div>
+          </div>
+          <div class="box">
+            <div class="lbl">Rollout · 100% of visitors</div>
+            <div class="vrow"><i class="d" style="background:#2a78d6"></i><span>Control <span class="mono" style="color:#8f90a2;font-size:19px">product_page</span></span><span class="bar"><i id="bA" style="background:#2a78d6"></i></span><span class="pc" id="pA">34%</span></div>
+            <div class="vrow"><i class="d" style="background:#eb6834"></i><span class="mono">cart</span><span class="bar"><i id="bB" style="background:#eb6834"></i></span><span class="pc" id="pB">33%</span></div>
+            <div class="vrow"><i class="d" style="background:#1baf7a"></i><span class="mono">checkout</span><span class="bar"><i id="bC" style="background:#1baf7a"></i></span><span class="pc" id="pC">33%</span></div>
+          </div>
+        </div>
+        <div class="startbtn" id="startBtn">Start experiment</div>
+      </div>
+    </div>
+    <div class="persp" id="vcards">
+      <div class="vcard" id="vA" style="left:110px">
+        <div class="vlabel" style="--c:#2a78d6"><i></i>A · Product page</div>
+        <div class="shot"><img src="../docs/screenshots/variant-a-product-page.jpg" /><b class="hl" style="left:49.4%;top:52%;width:39.8%;height:27.8%"></b></div>
+      </div>
+      <div class="vcard" id="vB" style="left:680px">
+        <div class="vlabel" style="--c:#eb6834"><i></i>B · Cart</div>
+        <div class="shot"><img src="../docs/screenshots/variant-b-cart.jpg" /><b class="hl" style="left:26.4%;top:32.7%;width:47.4%;height:25.2%"></b></div>
+      </div>
+      <div class="vcard" id="vC" style="left:1250px">
+        <div class="vlabel" style="--c:#1baf7a"><i></i>C · Checkout</div>
+        <div class="shot"><img src="../docs/screenshots/variant-c-checkout.jpg" /><b class="hl" style="left:26%;top:29.5%;width:48%;height:25.2%"></b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 · server-confirmed, every event in Flagsmith -->
+  <section class="scene" id="s5">
+    <div id="s5left">
+      <h1 class="line" id="s5a" style="color:#9fa0b2">Server-confirmed</h1>
+      <h1 class="line" id="s5b">payments.</h1>
+      <h2 class="line" id="s5c">Every event lands in Flagsmith.</h2>
+    </div>
+    <div id="evrows">
+      <div class="ev glass"><span class="vv" style="background:#2a78d6">A</span><span><div class="id mono">web_5ed6f9b7…</div><div class="nm mono">$flag_exposure</div></span><span class="val">product_page</span></div>
+      <div class="ev glass"><span class="vv" style="background:#1baf7a">C</span><span><div class="id mono">sim_0d1358a9_117</div><div class="nm mono">$flag_exposure</div></span><span class="val">checkout</span></div>
+      <div class="ev glass"><span class="vv" style="background:#1baf7a">C</span><span><div class="id mono">sim_0d1358a9_117</div><div class="nm mono">subscription_selected</div></span><span class="val">every 4 weeks</span></div>
+      <div class="ev glass"><span class="vv" style="background:#1baf7a">C</span><span><div class="id mono">sim_0d1358a9_117</div><div class="nm mono">purchase_completed</div></span><span class="val">₹431 · server ✓</span></div>
+      <div class="ev glass"><span class="vv" style="background:#1baf7a">C</span><span><div class="id mono">sim_0d1358a9_117</div><div class="nm mono">subscription_created</div></span><span class="val">₹467 / month ✓</span></div>
+      <div class="ev glass"><span class="vv" style="background:#eb6834">B</span><span><div class="id mono">sim_0d1358a9_204</div><div class="nm mono">checkout_abandoned</div></span><span class="val">cart</span></div>
+    </div>
+  </section>
+
+  <!-- S6 · 6,000 shoppers later: checkout +25% subscriptions -->
+  <section class="scene" id="s6">
+    <div class="persp"><div class="shotpanel" id="fsShot" style="left:230px;top:150px;width:1460px"><img src="../docs/screenshots/flagsmith-primary-analysis.jpg" /></div></div>
+    <div class="stat glass" id="cnt" style="left:110px;top:90px">
+      <div class="num" id="cntNum">0</div><div class="cap">simulated shoppers</div>
+    </div>
+    <div class="stat glass" id="win" style="left:1150px;top:640px">
+      <div class="num green">+25.5%</div><div class="cap">subscriptions · checkout vs product page</div><div class="small">90% chance it's real · not proven yet</div>
+    </div>
+  </section>
+
+  <!-- S7 · but cost 16% of revenue -->
+  <section class="scene" id="s7">
+    <div class="persp"><div class="shotpanel" id="dashCrop" style="left:560px;top:110px;width:1296px;height:892px;background-size:1440px auto;background-position:-63.6px -1230px">
+      <b class="redbox" id="rb1" style="left:968px;top:536px;width:300px;height:104px"></b>
+      <b class="redbox" id="rb2" style="left:968px;top:645px;width:300px;height:104px"></b>
+    </div></div>
+    <div class="stat glass" id="lose" style="left:90px;top:560px">
+      <div class="num red">−16.3%</div><div class="cap">revenue per visitor · checkout</div><div class="small">purchases −15.8% · guardrails breached</div>
+    </div>
+  </section>
+
+  <!-- S8 · the guardrails said no; the product page stays -->
+  <section class="scene" id="s8">
+    <div class="center" style="justify-content:flex-start;padding-top:250px"><h1 class="line" id="s8a">The guardrails said <span style="color:#ff8a8a">no.</span></h1></div>
+    <svg id="sweep" viewBox="0 0 1920 1080">
+      <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#e9dcff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path id="sw1" d="M 960 630 C 700 630 420 560 40 380" fill="none" stroke="url(#sg)" stroke-width="3"/>
+      <path id="sw2" d="M 960 630 C 1220 630 1500 560 1880 380" fill="none" stroke="url(#sg)" stroke-width="3"/>
+      <path id="sw3" d="M 960 640 C 640 660 360 760 60 900" fill="none" stroke="url(#sg)" stroke-width="2"/>
+      <path id="sw4" d="M 960 640 C 1280 660 1560 760 1860 900" fill="none" stroke="url(#sg)" stroke-width="2"/>
+    </svg>
+    <div id="decPill" class="glass"><span class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>Keep the product page</div>
+    <div id="medal" class="glass"><svg width="130" height="130" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+  </section>
+
+  <!-- S9 · stop guessing, start testing -->
+  <section class="scene" id="s9">
+    <div id="bubs"></div>
+    <div id="tPill" class="glass">
+      <div class="orb" id="s9orb"></div>
+      <div class="flip"><span id="f1">Stop guessing.</span><span id="f2">Start <span class="grad">testing.</span></span></div>
+    </div>
+  </section>
+
+  <!-- S10 · end card -->
+  <section class="scene" id="s10">
+    <div class="arc" style="left:-200px;top:-760px;width:2320px;height:1100px"></div>
+    <div class="arc" style="left:180px;top:-900px;width:1560px;height:1180px;border-color:rgba(185,140,255,.22)"></div>
+    <div class="orb" id="endOrb"></div>
+    <div id="word"><span id="typed"></span><span class="caret" id="caret"></span></div>
+    <div id="powered" class="glass">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9ff0c9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>
+      Powered by Flagsmith
+    </div>
+    <div id="url" class="mono">github.com/rokadepiyush49-rgb/SubBoost-Flagsmith</div>
+  </section>
+
+  <div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 32 32"><path d="M6 3 L6 25 L11.5 19.5 L15.5 28.5 L19.2 27 L15.3 18.2 L23 18.2 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <div id="fade"></div>
+</div>
+
+<audio id="vo" src="assets/voice/voiceover.mp3" preload="auto"></audio>
+
+<script>
+// ---------------------------------------------------------------- timing
+const VOICE_OFFSET = 0.6;      // voiceover starts here (s)
+const DURATION = 36.0;         // film length (s)
+const FPS = 30;
+// Scene windows, cued to the voiceover's sentence starts (+ VOICE_OFFSET).
+const SCENES = [
+  ['s1', 0.00, 4.05],   // "Most shoppers buy once… and never come back."
+  ['s2', 4.05, 5.69],   // "So we built SubBoost."
+  ['s3', 5.69, 9.59],   // "It answers one question: when should a store offer a subscription?"
+  ['s4', 9.59, 14.58],  // "Flagsmith splits every shopper three ways — product page, cart, or checkout."
+  ['s5', 14.58, 18.46], // "Payments are confirmed by the server, and every event lands in Flagsmith."
+  ['s6', 18.46, 23.59], // "After 6,000 simulated shoppers, checkout looked 25% better for subscriptions…"
+  ['s7', 23.59, 25.88], // "but cost 16% of revenue."
+  ['s8', 25.88, 29.40], // "The guardrails said no. The product page stays."
+  ['s9', 29.40, 31.62], // "Stop guessing. Start testing."
+  ['s10', 31.62, 36.1], // "SubBoost. Powered by Flagsmith."
+];
+
+// ---------------------------------------------------------------- helpers
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 10; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; }
+    let lo = 0, hi = 1; t = Math.min(1, Math.max(0, t));
+    if (Math.abs(sx(t) - x) > 1e-4) { for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; if (sx(t) < x) lo = t; else hi = t; } }
+    return sy(t);
+  };
+}
+const OUT = bezier(0.16, 1, 0.3, 1), INOUT = bezier(0.65, 0, 0.35, 1), IN = bezier(0.55, 0, 0.75, 0.2);
+const cl = (x) => Math.max(0, Math.min(1, x));
+const k = (t, a, d, f = OUT) => f(cl((t - a) / d));
+const mix = (a, b, x) => a + (b - a) * x;
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixColor = (a, b, x) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], x))).join(',')})`; };
+
+/** Build in from blur: opacity, blur, rise, scale. `out` = [start, duration] to leave. */
+function reveal(el, t, a, o = {}) {
+  const { d = 0.7, y = 28, x = 0, blur = 18, s = 0.97, out = null, outY = -14 } = o;
+  let v = k(t, a, d), u = 0;
+  if (out) u = k(t, out[0], out[1] ?? 0.35, IN);
+  const vis = v * (1 - u);
+  el.style.opacity = vis.toFixed(3);
+  const b = (1 - v) * blur + u * blur;
+  el.style.filter = b > 0.05 ? `blur(${b.toFixed(2)}px)` + (el.dataset.f ? ' ' + el.dataset.f : '') : (el.dataset.f || 'none');
+  el.style.transform = `translate(${((1 - v) * x).toFixed(1)}px, ${((1 - v) * y + u * outY).toFixed(1)}px) scale(${mix(s, 1, v).toFixed(4)})`;
+  return vis;
+}
+function splitWords(el) {
+  const out = [];
+  [...el.childNodes].forEach((n) => {
+    if (n.nodeType === 3) {
+      n.textContent.split(/(\s+)/).forEach((p) => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) out.push(document.createTextNode(p));
+        else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; out.push(s); }
+      });
+    } else { n.classList.add('w'); out.push(n); }
+  });
+  el.replaceChildren(...out);
+  return [...el.querySelectorAll(':scope > .w')];
+}
+const W = {};
+function words(id, t, a, stagger = 0.09, o = {}) { W[id].forEach((w, i) => reveal(w, t, a + i * stagger, o)); }
+
+// ---------------------------------------------------------------- glow
+const GLOW = [ // t, colour 1, colour 2, centre colour, strength
+  [0.0, '#6b3cff', '#ff5a1f', '#3a1f8f', 0.0],
+  [1.2, '#6b3cff', '#ff5a1f', '#3a1f8f', 0.55],
+  [3.9, '#6b3cff', '#ff5a1f', '#3a1f8f', 0.40],
+  [4.05, '#3fcf9a', '#8b5cff', '#ffd23f', 0.20],
+  [4.9, '#3fcf9a', '#8b5cff', '#ffd23f', 0.95],
+  [9.58, '#3fcf9a', '#8b5cff', '#ffd23f', 0.95],
+  [9.59, '#f2a33a', '#2b4fe0', '#c86b2a', 0.80],
+  [23.58, '#f2a33a', '#2b4fe0', '#c86b2a', 0.80],
+  [23.59, '#ff5a5a', '#2b4fe0', '#7a1f3a', 0.70],
+  [25.87, '#ff5a5a', '#2b4fe0', '#7a1f3a', 0.70],
+  [25.88, '#7b4be8', '#c86bff', '#4a2bb8', 0.85],
+  [29.40, '#7b4be8', '#3fcf9a', '#4a2bb8', 0.85],
+  [31.62, '#3fcf9a', '#8b5cff', '#1f6f55', 0.90],
+  [35.3, '#3fcf9a', '#8b5cff', '#1f6f55', 0.90],
+  [36.1, '#3fcf9a', '#8b5cff', '#1f6f55', 0.0],
+];
+function glow(t) {
+  let i = 0; while (i < GLOW.length - 2 && t >= GLOW[i + 1][0]) i++;
+  const A = GLOW[i], B = GLOW[i + 1], x = cl((t - A[0]) / (B[0] - A[0] || 1));
+  const breathe = 1 + 0.05 * Math.sin(t * 1.3);
+  const s = mix(A[4], B[4], x) * breathe;
+  const [b1, b2, b3] = $$('#glow .blob');
+  b1.style.background = `radial-gradient(closest-side, ${mixColor(A[1], B[1], x)}, transparent)`;
+  b2.style.background = `radial-gradient(closest-side, ${mixColor(A[2], B[2], x)}, transparent)`;
+  b3.style.background = `radial-gradient(closest-side, ${mixColor(A[3], B[3], x)}, transparent)`;
+  b1.style.opacity = b2.style.opacity = (s * 0.9).toFixed(3); b3.style.opacity = (s * 0.7).toFixed(3);
+  b1.style.transform = `translate(${Math.sin(t * 0.35) * 120}px, ${Math.cos(t * 0.5) * 30}px)`;
+  b2.style.transform = `translate(${-Math.sin(t * 0.3) * 120}px, ${Math.sin(t * 0.45) * 30}px)`;
+}
+
+// ---------------------------------------------------------------- cursor
+// [time, x, y] waypoints per gesture; clicks at listed times. Targets can be
+// element selectors, resolved from their on-screen box at render time.
+const GESTURES = [
+  { show: [10.75, 12.0], path: [[10.75, 1500, 1060], [11.35, '#startBtn']], clicks: [11.45] },
+  { show: [26.85, 28.3], path: [[26.85, 1460, 1080], [27.45, '#decPill']], clicks: [27.55], leave: [27.9, 1560, 1100] },
+];
+function target(p) {
+  if (typeof p[1] === 'string') { const r = $(p[1]).getBoundingClientRect(); return [r.left + r.width * 0.55, r.top + r.height * 0.55]; }
+  return [p[1], p[2]];
+}
+function cursor(t) {
+  const c = $('#cursor'), rp = $('#ripple');
+  c.style.opacity = 0; rp.style.opacity = 0;
+  for (const g of GESTURES) {
+    if (t < g.show[0] || t > g.show[1]) continue;
+    const [p0, p1] = g.path, A = target(p0), B = target(p1);
+    let x = k(t, p0[0], p1[0] - p0[0], INOUT);
+    let pos = [mix(A[0], B[0], x), mix(A[1], B[1], x)];
+    if (g.leave && t > g.leave[0]) { const y = k(t, g.leave[0], 0.4, IN); pos = [mix(B[0], g.leave[1], y), mix(B[1], g.leave[2], y)]; }
+    const vis = k(t, g.show[0], 0.2) * (1 - k(t, g.show[1] - 0.2, 0.2));
+    let press = 0; for (const ct of g.clicks) press = Math.max(press, 1 - Math.min(1, Math.abs(t - ct) / 0.09));
+    c.style.opacity = vis; c.style.transform = `translate(${pos[0] - 8}px, ${pos[1] - 4}px) scale(${1 - press * 0.18})`;
+    for (const ct of g.clicks) {
+      const r = (t - ct) / 0.45;
+      if (r >= 0 && r <= 1) { rp.style.opacity = (1 - r) * 0.9; rp.style.left = pos[0] + 'px'; rp.style.top = pos[1] + 'px'; rp.style.transform = `scale(${0.3 + r * 1.1})`; }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- scenes
+const R = {};
+
+R.s1 = (t) => {
+  $$('#s1 .cc').forEach((el) => {
+    const [x, y, delay, z, dx, dy] = el.dataset.p.split(',').map(Number);
+    const v = k(t, 0.15 + delay, 0.8);
+    const clear = k(t, 3.45, 0.55, IN);
+    const ox = (x + 140 - 960) * 0.35 * clear, oy = (y + 40 - 540) * 0.35 * clear;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.opacity = (v * (1 - clear) * (0.55 + 0.45 * z)).toFixed(3);
+    const depth = (1 - z) * 7;
+    el.style.filter = `blur(${((1 - v) * 14 + depth + clear * 10).toFixed(2)}px)`;
+    el.style.transform = `translate(${(dx * t + ox).toFixed(1)}px, ${(dy * t + (1 - v) * 30 + oy).toFixed(1)}px) scale(${(z * mix(0.94, 1, v)).toFixed(3)})`;
+  });
+  // "Most shoppers" in grey, then the whole line in white.
+  const ws = W.s1a, white = k(t, 1.15, 0.45);
+  ws.forEach((w, i) => {
+    reveal(w, t, i < 2 ? 0.65 + i * 0.1 : 1.15 + (i - 2) * 0.12, { out: [3.75, 0.3] });
+    w.style.color = mixColor('#7d7f8c', '#ffffff', white);
+  });
+  words('s1b', t, 2.66, 0.1, { out: [3.75, 0.3] });
+  $('#s1 .center').style.transform = `translateY(${(-30 * k(t, 2.5, 0.6)).toFixed(1)}px)`;
+};
+
+R.s2 = (t) => {
+  const ws = W.s2a;
+  ws.forEach((w, i) => {
+    if (i < 3) { reveal(w, t, 4.1 + i * 0.09, { blur: 16 }); w.style.color = mixColor('#6f717e', '#d9dae3', k(t, 4.6, 0.4)); }
+    else reveal(w, t, 4.62, { d: 0.8, y: 40, s: 0.9, blur: 24 });
+  });
+  const brand = ws[3];
+  brand.dataset.f = `drop-shadow(0 0 ${Math.round(20 + 14 * k(t, 4.7, 0.6))}px rgba(63,207,154,.55))`;
+};
+
+R.s3 = (t) => {
+  const orb = $('#s3orb'), a = $('#s3a');
+  reveal(a, t, 5.75, { out: [6.75, 0.35] });
+  const r = a.getBoundingClientRect();
+  const grow = k(t, 6.7, 0.9, INOUT);
+  const small = { x: r.right + 70, y: 540, size: 96 }, big = { x: 960, y: 540, size: 620 };
+  const size = mix(small.size, big.size, grow), x = mix(small.x, big.x - size / 2 + size / 2, grow);
+  const pop = k(t, 5.95, 0.6);
+  orb.style.width = orb.style.height = size + 'px';
+  orb.style.left = (mix(small.x, big.x, grow) - size / 2) + 'px';
+  orb.style.top = (mix(small.y, big.y, grow) - size / 2) + 'px';
+  orb.style.opacity = (pop * mix(1, 0.85, grow)).toFixed(3);
+  orb.style.filter = `blur(${(mix(0, 10, grow) + (1 - pop) * 10).toFixed(2)}px)`;
+  orb.style.transform = `scale(${mix(0.4, 1, pop)}) rotate(${t * 36}deg)`;
+  words('s3b', t, 7.21, 0.12, { blur: 16 });
+};
+
+R.s4 = (t) => {
+  const p = $('#fsPanel');
+  const inT = k(t, 9.62, 1.3), glide = k(t, 10.6, 1.6, INOUT), away = k(t, 12.0, 0.55, INOUT);
+  const rx = mix(34, 12, inT), rz = mix(-9, -3, inT), ty = mix(220, 0, inT);
+  p.style.opacity = (cl(inT * 1.4) * mix(1, 0.18, away)).toFixed(3);
+  p.style.filter = `blur(${((1 - inT) * 12 + away * 8).toFixed(2)}px)`;
+  p.style.transform = `translate3d(${mix(60, -40, glide)}px, ${ty - away * 80}px, ${-away * 300}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${mix(0.92, 1, inT)})`;
+  const fill = (id, a, pc) => { $(id).style.width = (pc * k(t, a, 0.7)) + '%'; };
+  fill('#bA', 10.35, 34); fill('#bB', 10.5, 33); fill('#bC', 10.65, 33);
+  const press = k(t, 11.45, 0.25);
+  $('#startBtn').style.filter = `brightness(${1 + 0.35 * press * (1 - k(t, 11.9, 0.3))})`;
+  $('#startBtn').style.transform = `scale(${1 - 0.05 * (1 - Math.min(1, Math.abs(t - 11.47) / 0.12))})`;
+  // variant cards land on "product page", "cart", "checkout"
+  [['#vA', 12.27, 16], ['#vB', 13.15, 0], ['#vC', 13.68, -16]].forEach(([id, a, ry]) => {
+    const el = $(id), v = k(t, a, 0.75);
+    el.style.opacity = v.toFixed(3);
+    el.style.filter = `blur(${((1 - v) * 16).toFixed(2)}px)`;
+    el.style.transform = `translate3d(0, ${((1 - v) * 120 - k(t, 13.6, 1.0) * 14).toFixed(1)}px, ${((1 - v) * -200).toFixed(1)}px) rotateY(${ry * mix(1.6, 1, v)}deg) rotateX(${mix(18, 6, v)}deg)`;
+    const hl = el.querySelector('.hl'), h = k(t, a + 0.35, 0.5);
+    hl.style.opacity = (h * (0.75 + 0.25 * Math.sin((t - a) * 6))).toFixed(3);
+  });
+};
+
+R.s5 = (t) => {
+  reveal($('#s5a'), t, 14.62, { blur: 16 });
+  reveal($('#s5b'), t, 15.08, { blur: 16 });
+  words('s5c', t, 16.35, 0.08, { blur: 12 });
+  const rows = $$('#evrows .ev');
+  rows.forEach((r, i) => reveal(r, t, 14.95 + i * 0.42, { d: 0.6, x: 90, y: 10, blur: 14, s: 0.96 }));
+  $('#evrows').style.transform = `translateY(${mix(40, -36, k(t, 14.6, 3.9, INOUT)).toFixed(1)}px) perspective(1600px) rotateY(-8deg)`;
+};
+
+R.s6 = (t) => {
+  const p = $('#fsShot');
+  const v = k(t, 18.5, 1.0), cam = k(t, 18.5, 5.1, INOUT);
+  p.style.opacity = v.toFixed(3);
+  p.style.filter = `blur(${((1 - v) * 14).toFixed(2)}px)`;
+  p.style.transform = `translate3d(${mix(80, -70, cam)}px, ${mix(90, -10, cam)}px, 0) rotateX(${mix(16, 9, cam)}deg) rotateY(${mix(-12, 4, cam)}deg) scale(${mix(0.92, 1.04, cam)})`;
+  reveal($('#cnt'), t, 18.55, { d: 0.6 });
+  const n = Math.round(6000 * k(t, 18.6, 1.5, bezier(0.3, 0, 0.2, 1)));
+  $('#cntNum').textContent = n.toLocaleString('en-IN');
+  reveal($('#win'), t, 20.55, { d: 0.7, y: 40, s: 0.9, blur: 20 });
+};
+
+R.s7 = (t) => {
+  const p = $('#dashCrop');
+  const v = k(t, 23.6, 0.6), cam = k(t, 23.6, 2.3, INOUT);
+  p.style.opacity = v.toFixed(3);
+  p.style.filter = `blur(${((1 - v) * 12).toFixed(2)}px)`;
+  p.style.transform = `translate3d(${mix(60, -10, cam)}px, ${mix(40, -10, cam)}px, 0) rotateX(${mix(12, 7, cam)}deg) rotateY(${mix(-14, -6, cam)}deg) scale(${mix(0.95, 1.02, cam)})`;
+  [['#rb1', 24.05], ['#rb2', 24.3]].forEach(([id, a]) => {
+    const b = $(id), h = k(t, a, 0.4);
+    b.style.opacity = (h * (0.8 + 0.2 * Math.sin((t - a) * 7))).toFixed(3);
+    b.style.transform = `scale(${mix(1.25, 1, h)})`;
+  });
+  reveal($('#lose'), t, 24.0, { d: 0.7, y: 40, s: 0.9, blur: 20 });
+};
+
+R.s8 = (t) => {
+  words('s8a', t, 25.92, 0.11, { out: [28.25, 0.35] });
+  const pill = $('#decPill');
+  const v = k(t, 26.75, 0.7), gone = k(t, 28.25, 0.35, IN);
+  const click = k(t, 27.55, 0.3);
+  pill.style.opacity = (v * (1 - gone)).toFixed(3);
+  pill.style.filter = `blur(${((1 - v) * 16 + gone * 14).toFixed(2)}px) brightness(${(1 + 0.25 * click).toFixed(3)})`;
+  pill.style.transform = `translateX(-50%) translateY(${((1 - v) * 40).toFixed(1)}px) scale(${(mix(0.9, 1, v) * (1 - 0.04 * (1 - Math.min(1, Math.abs(t - 27.57) / 0.12)))).toFixed(4)})`;
+  pill.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,.35), 0 0 ${Math.round(40 + 60 * click)}px rgba(185,140,255,${(0.25 + 0.4 * click).toFixed(2)})`;
+  ['#sw1', '#sw2', '#sw3', '#sw4'].forEach((id, i) => {
+    const pth = $(id), L = pth.getTotalLength(), s = k(t, 27.6 + i * 0.05, 0.7);
+    pth.style.strokeDasharray = `${L}`; pth.style.strokeDashoffset = `${L * (1 - s)}`;
+    pth.style.opacity = (s * (1 - k(t, 28.2, 0.4))).toFixed(3);
+  });
+  const m = $('#medal'), mv = k(t, 28.35, 0.7);
+  m.style.opacity = (mv * (1 - k(t, 29.2, 0.2))).toFixed(3);
+  m.style.filter = `blur(${((1 - mv) * 14).toFixed(2)}px)`;
+  m.style.transform = `perspective(900px) rotateY(${(-60 + 60 * mv + (t - 28.35) * 24).toFixed(1)}deg) scale(${mix(0.7, 1, mv)})`;
+  m.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,.4), 0 0 90px rgba(139,92,255,.55)`;
+};
+
+const BAGS = ['#8a5a3b', '#5b4636', '#c08a4d', '#3e2c23', '#7d6a58', '#4d6b73', '#8a5a3b', '#c08a4d'];
+function buildBubbles() {
+  const host = $('#bubs');
+  BAGS.forEach((c, i) => {
+    const a = (i / BAGS.length) * Math.PI * 2 - Math.PI / 2;
+    const d = document.createElement('div');
+    d.className = 'bub glass';
+    d.style.left = (960 + Math.cos(a) * 640 - 66) + 'px';
+    d.style.top = (545 + Math.sin(a) * 360 - 66) + 'px';
+    d.innerHTML = `<svg width="70" height="80" viewBox="0 0 40 44"><path d="M9 9 L31 9 L34 40 L6 40 Z" fill="${c}"/><path d="M9 9 L31 9 L30 4 L10 4 Z" fill="${c}" opacity=".7"/><rect x="12" y="19" width="16" height="11" rx="2" fill="#fbf6ef"/></svg>`;
+    host.appendChild(d);
+  });
+}
+R.s9 = (t) => {
+  reveal($('#tPill'), t, 29.42, { d: 0.6, y: 30, s: 0.92 });
+  $('#s9orb').style.transform = `rotate(${t * 60}deg)`;
+  const f = k(t, 30.42, 0.45, INOUT);
+  $('#f1').style.transform = `translateY(${-f * 80}px)`; $('#f1').style.opacity = 1 - f;
+  $('#f2').style.transform = `translateY(${(1 - f) * 80}px)`; $('#f2').style.opacity = f;
+  $$('#bubs .bub').forEach((b, i) => {
+    const v = k(t, 29.5 + i * 0.06, 0.6), col = k(t, 30.5 + i * 0.07, 0.35);
+    b.style.opacity = (v * 0.95).toFixed(3);
+    b.style.transform = `scale(${mix(0.6, 1, v) * (1 + 0.08 * Math.sin(t * 2 + i))})`;
+    const svg = b.querySelector('svg');
+    svg.style.filter = `grayscale(${(1 - col).toFixed(3)}) brightness(${mix(0.55, 1, col).toFixed(3)})`;
+    b.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,.35), 0 0 ${Math.round(30 * col)}px rgba(63,207,154,${(0.5 * col).toFixed(2)})`;
+  });
+};
+
+R.s10 = (t) => {
+  const orb = $('#endOrb'), v = k(t, 31.65, 0.9);
+  orb.style.width = orb.style.height = '230px';
+  orb.style.left = '845px'; orb.style.top = (250 + (1 - v) * 40) + 'px';
+  orb.style.opacity = v.toFixed(3);
+  orb.style.filter = `blur(${((1 - v) * 14).toFixed(2)}px)`;
+  orb.style.transform = `rotate(${t * 30}deg) scale(${mix(0.7, 1, v) * (1 + 0.03 * Math.sin(t * 2.2))})`;
+  const full = 'SubBoost', n = Math.max(0, Math.min(full.length, Math.floor((t - 31.66) / 0.06) + 1));
+  $('#typed').textContent = t >= 31.66 ? full.slice(0, n) : '';
+  $('#caret').style.opacity = t < 31.62 || t > 32.7 ? 0 : (Math.floor(t * 3) % 2 ? 1 : 0.15);
+  reveal($('#word'), t, 31.62, { d: 0.4, y: 10, blur: 6, s: 1 });
+  reveal($('#powered'), t, 32.6, { d: 0.7, y: 24 });
+  $('#powered').style.transform += ' translateX(-50%)';
+  $('#powered').style.left = '50%';
+  reveal($('#url'), t, 33.25, { d: 0.7, y: 12 });
+};
+
+// ---------------------------------------------------------------- frame
+function renderAt(t) {
+  glow(t);
+  for (const [id, a, b] of SCENES) {
+    const el = document.getElementById(id), on = t >= a && t < b;
+    el.style.display = on ? 'block' : 'none';
+    if (on) R[id](t);
+  }
+  cursor(t);
+  $('#fade').style.opacity = (1 - k(t, 0, 0.5, INOUT) + k(t, 35.35, 0.65, INOUT)).toFixed(3);
+}
+
+window.FILM = { DURATION, FPS, VOICE_OFFSET };
+window.filmReady = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r)))));
+  ['s1a', 's1b', 's2a', 's3b', 's5c', 's8a'].forEach((id) => (W[id] = splitWords(document.getElementById(id))));
+  buildBubbles();
+  window.renderAt = renderAt;
+  const q = new URLSearchParams(location.search);
+  if (q.has('play')) {
+    const vo = $('#vo'); const t0 = performance.now();
+    setTimeout(() => vo.play().catch(() => {}), VOICE_OFFSET * 1000);
+    const tick = () => { const t = (performance.now() - t0) / 1000; renderAt(Math.min(t, DURATION)); if (t < DURATION) requestAnimationFrame(tick); };
+    tick();
+  } else renderAt(Number(q.get('t') ?? 2));
+  return true;
+})();
+</script>
+</body>
+</html>
